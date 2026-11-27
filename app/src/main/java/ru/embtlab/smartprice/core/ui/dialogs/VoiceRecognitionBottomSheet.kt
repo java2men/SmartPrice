@@ -54,6 +54,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.Mic
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +72,10 @@ fun VoiceRecognitionBottomSheet(
     var isListening by remember { mutableStateOf(false) }
     var statusText by remember { mutableStateOf("Слушаю...") }
 
-    // Анимация пульсации кольца вокруг микрофона
+    val toneGenerator = remember {
+        runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 75) }.getOrNull()
+    }
+
     val infiniteTransition = rememberInfiniteTransition(label = "pulse")
     val pulseScale by infiniteTransition.animateFloat(
         initialValue = 1f,
@@ -83,7 +87,6 @@ fun VoiceRecognitionBottomSheet(
         label = "pulseScale"
     )
 
-    // Плавный отклик на громкость голоса
     val waveScale = remember { Animatable(1f) }
     LaunchedEffect(rmsLevel) {
         val target = (1f + (rmsLevel / 12f).coerceIn(0f, 0.6f))
@@ -98,11 +101,7 @@ fun VoiceRecognitionBottomSheet(
                     override fun onReadyForSpeech(params: Bundle?) {
                         isListening = true
                         statusText = "Говорите..."
-                        // Мягкий сигнал готовности микрофона
-                        try {
-                            val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 65)
-                            toneGen.startTone(ToneGenerator.TONE_PROP_BEEP, 100)
-                        } catch (_: Exception) {}
+                        runCatching { toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP, 100) }
                     }
 
                     override fun onBeginningOfSpeech() {
@@ -124,22 +123,24 @@ fun VoiceRecognitionBottomSheet(
                         isListening = false
                         statusText = "Не удалось распознать"
                         coroutineScope.launch {
-                            delay(600)
+                            delay(600.milliseconds)
                             onDismiss()
                         }
                     }
 
                     override fun onResults(results: Bundle?) {
-                        val matches = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val matches =
+                            results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         val text = matches?.firstOrNull().orEmpty()
                         if (text.isNotBlank()) {
                             recognizedText = text
                             statusText = "Готово!"
-                            // Чистый аккорд подтверждения успеха без обрывов
-                            try {
-                                val toneGen = ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
-                                toneGen.startTone(ToneGenerator.TONE_PROP_ACK, 180)
-                            } catch (_: Exception) {}
+                            runCatching {
+                                toneGenerator?.startTone(
+                                    ToneGenerator.TONE_PROP_ACK,
+                                    180
+                                )
+                            }
 
                             coroutineScope.launch {
                                 delay(350)
@@ -152,7 +153,8 @@ fun VoiceRecognitionBottomSheet(
                     }
 
                     override fun onPartialResults(partialResults: Bundle?) {
-                        val matches = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        val matches =
+                            partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         matches?.firstOrNull()?.let {
                             if (it.isNotBlank()) recognizedText = it
                         }
@@ -163,7 +165,10 @@ fun VoiceRecognitionBottomSheet(
             }
 
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ru-RU")
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
@@ -176,6 +181,7 @@ fun VoiceRecognitionBottomSheet(
         onDispose {
             speechRecognizer?.stopListening()
             speechRecognizer?.destroy()
+            runCatching { toneGenerator?.release() }
         }
     }
 
@@ -210,12 +216,10 @@ fun VoiceRecognitionBottomSheet(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Визуализация микрофона со звуковыми волнами
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(110.dp)
             ) {
-                // Внешний пульсирующий ореол
                 Box(
                     modifier = Modifier
                         .size(90.dp)
@@ -226,7 +230,6 @@ fun VoiceRecognitionBottomSheet(
                         )
                 )
 
-                // Внутренний ореол реакции на голос
                 Box(
                     modifier = Modifier
                         .size(76.dp)
@@ -237,7 +240,6 @@ fun VoiceRecognitionBottomSheet(
                         )
                 )
 
-                // Основная кнопка/иконка
                 Box(
                     modifier = Modifier
                         .size(56.dp)
@@ -252,18 +254,13 @@ fun VoiceRecognitionBottomSheet(
                     )
                 }
             }
-
             Spacer(modifier = Modifier.height(20.dp))
-
             Text(
                 text = statusText,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.outline
             )
-
             Spacer(modifier = Modifier.height(10.dp))
-
-            // Поле промежуточного / финального распознанного текста
             Text(
                 text = recognizedText.ifBlank { "..." },
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
@@ -274,7 +271,6 @@ fun VoiceRecognitionBottomSheet(
                     .fillMaxWidth()
                     .height(48.dp)
             )
-
             Spacer(modifier = Modifier.height(12.dp))
         }
     }

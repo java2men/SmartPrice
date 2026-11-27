@@ -118,7 +118,8 @@ class CompareViewModel @Inject constructor(
     fun advanceFocusIfCompleted(currentProductId: String) {
         val currentItems = _uiState.value.items
         val currentItem = currentItems.find { it.id == currentProductId } ?: return
-        val isCardCompleted = currentItem.priceInput.isNotBlank() && currentItem.quantityInput.isNotBlank()
+        val isCardCompleted =
+            currentItem.priceInput.isNotBlank() && currentItem.quantityInput.isNotBlank()
         if (isCardCompleted) {
             val nextEmptyId = findNextIncompleteCardId(currentItems, excludeId = currentProductId)
             _uiState.update { it.copy(focusedCardId = nextEmptyId) }
@@ -214,18 +215,15 @@ class CompareViewModel @Inject constructor(
 
     private fun isItemModified(item: ProductItem, index: Int): Boolean {
         val defaultName = "Товар ${index + 1}"
-        val isNameChanged = item.name.isNotBlank() && !item.name.equals(defaultName, ignoreCase = true)
+        val isNameChanged =
+            item.name.isNotBlank() && !item.name.equals(defaultName, ignoreCase = true)
         val hasPriceOrQuantity = item.priceInput.isNotBlank() || item.quantityInput.isNotBlank()
-        val hasDiscount = item.customDiscountPercentInput.isNotBlank() || item.discountType != DiscountType.NONE
+        val hasDiscount =
+            item.customDiscountPercentInput.isNotBlank() || item.discountType != DiscountType.NONE
         return isNameChanged || hasPriceOrQuantity || hasDiscount
     }
 
     fun reset() {
-        _uiState.value = CompareUiState(cardStyle = _uiState.value.cardStyle)
-    }
-
-    fun resetWithBackup() {
-        lastBackupState = _uiState.value.items
         nextProductNumber = ProductConstants.INITIAL_NEXT_PRODUCT_INDEX
         val initialItems = listOf(
             ProductItem(name = "Товар 1"),
@@ -233,11 +231,19 @@ class CompareViewModel @Inject constructor(
         )
         _uiState.update { state ->
             CompareUiState(
-                cardStyle = state.cardStyle,
                 items = initialItems,
+                cardStyle = state.cardStyle,
+                isSettingsLoaded = state.isSettingsLoaded,
+                isVoiceInputEnabled = state.isVoiceInputEnabled,
+                isOcrScannerEnabled = state.isOcrScannerEnabled,
                 focusedCardId = initialItems.first().id
             )
         }
+    }
+
+    fun resetWithBackup() {
+        lastBackupState = _uiState.value.items
+        reset()
     }
 
     fun undoReset() {
@@ -328,7 +334,11 @@ class CompareViewModel @Inject constructor(
                 val updatedList = _uiState.value.items + newItem
                 val (results, hasConflict) = calculateComparisonUseCase(updatedList)
                 _uiState.update {
-                    it.copy(items = updatedList, results = results, hasIncompatibleUnits = hasConflict)
+                    it.copy(
+                        items = updatedList,
+                        results = results,
+                        hasIncompatibleUnits = hasConflict
+                    )
                 }
                 targetId = newItem.id
             } else {
@@ -393,7 +403,8 @@ class CompareViewModel @Inject constructor(
             AnalyticsEvents.COMPARISON_SAVED,
             mapOf(
                 AnalyticsEvents.Params.ITEMS_COUNT to _uiState.value.items.size.toString(),
-                AnalyticsEvents.Params.UNIT_CATEGORY to (best?.product?.unit?.category?.name ?: "UNKNOWN")
+                AnalyticsEvents.Params.UNIT_CATEGORY to (best?.product?.unit?.category?.name
+                    ?: "UNKNOWN")
             )
         )
 
@@ -423,19 +434,26 @@ class CompareViewModel @Inject constructor(
 
     private fun saveCurrentComparison(customTitle: String? = null) {
         val best = _uiState.value.results.find { it.isBestChoice } ?: return
-        val secondBest = _uiState.value.results.filterNot { it.isBestChoice }.minByOrNull { it.unitPrice }
+        val secondBest =
+            _uiState.value.results.filterNot { it.isBestChoice }.minByOrNull { it.unitPrice }
         val baseUnit = best.product.unit.category.baseLabel
         val savings = if (secondBest != null && secondBest.percentMoreExpensive > 0) {
             String.format(Locale.US, "Выгоднее на %.1f%%", secondBest.percentMoreExpensive)
         } else {
             ""
         }
-        val defaultTitle = "Сравнение " + SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()).format(Date())
+        val defaultTitle =
+            "Сравнение " + SimpleDateFormat("dd.MM HH:mm", Locale.getDefault()).format(Date())
         val finalTitle = if (!customTitle.isNullOrBlank()) customTitle else defaultTitle
         val record = SavedComparison(
             title = finalTitle,
             bestProductName = best.product.name.ifBlank { "Товар" },
-            bestUnitPriceFormatted = String.format(Locale.US, "%.2f ₽ / %s", best.unitPrice, baseUnit),
+            bestUnitPriceFormatted = String.format(
+                Locale.US,
+                "%.2f ₽ / %s",
+                best.unitPrice,
+                baseUnit
+            ),
             savingsInfo = savings,
             items = _uiState.value.items
         )
@@ -471,7 +489,11 @@ class CompareViewModel @Inject constructor(
                     mapOf(
                         AnalyticsEvents.Params.ITEMS_COUNT to updatedList.size.toString(),
                         AnalyticsEvents.Params.UNIT_CATEGORY to best.product.unit.category.name,
-                        AnalyticsEvents.Params.SAVINGS_PERCENT to String.format(Locale.US, "%.1f", secondBest.percentMoreExpensive)
+                        AnalyticsEvents.Params.SAVINGS_PERCENT to String.format(
+                            Locale.US,
+                            "%.1f",
+                            secondBest.percentMoreExpensive
+                        )
                     )
                 )
             }

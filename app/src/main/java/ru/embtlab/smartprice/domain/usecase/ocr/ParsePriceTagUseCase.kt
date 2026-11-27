@@ -1,7 +1,6 @@
 package ru.embtlab.smartprice.domain.usecase.ocr
 
-import android.graphics.Rect
-import com.google.mlkit.vision.text.Text
+import ru.embtlab.smartprice.domain.model.ocr.OcrTextLine
 import ru.embtlab.smartprice.domain.model.ocr.ParsedPriceTag
 import ru.embtlab.smartprice.domain.model.product.ProductUnit
 import ru.embtlab.smartprice.domain.util.FuzzyMatcher
@@ -18,31 +17,25 @@ class ParsePriceTagUseCase {
     private val literTokens = listOf("л", "л.", "литр", "l")
     private val pieceTokens = listOf("шт", "шт.", "штука", "уп", "пак", "порц", "pcs")
 
-    // Поиск цен с копейками через точку, запятую или спецсимволы
     private val inlinePriceRegex = Regex("""(\d{1,5})\s*[\.,■▪•·\-–—]\s*(\d{2})""")
 
-    fun parseFromVisionText(
-        visionText: Text,
+    fun parseFromLines(
+        lines: List<OcrTextLine>,
+        fullText: String,
         frameWidth: Int = 1000,
         frameHeight: Int = 500
     ): ParsedPriceTag {
-        val allLines = visionText.textBlocks.flatMap { it.lines }
-        val rawFullText = visionText.text
-
-        // 1. Нормализация частых опечаток OCR латиницы r/g на кириллицу после цифр
-        val normalizedFullText = rawFullText
+        val normalizedFullText = fullText
             .replace(Regex("""(?<=\d)\s*[rR]\b"""), "г")
             .replace(Regex("""(?<=\d)\s*[gG]\b"""), "г")
 
-        // 2. Извлекаем вес / объем
-        val (detectedQuantity, detectedUnit) = extractQuantityWithFuzzy(allLines, normalizedFullText)
+        val (detectedQuantity, detectedUnit) = extractQuantityWithFuzzy(lines, normalizedFullText)
 
-        // 3. Вычисляем кандидатов на цену с весом близости к центру кадра
         val centerX = frameWidth / 2f
         val centerY = frameHeight / 2f
         val maxDist = hypot(centerX, centerY).coerceAtLeast(1f)
 
-        val scoredCandidateLines = allLines.filter { line ->
+        val scoredCandidateLines = lines.filter { line ->
             val text = line.text.trim()
             val words = text.split(Regex("""\s+"""))
             val hasDigits = text.any { it.isDigit() }
@@ -50,13 +43,9 @@ class ParsePriceTagUseCase {
             val isJunk = words.any { word -> FuzzyMatcher.matchesAny(word, junkTokens) }
             hasDigits && !hasPercent && !isJunk
         }.map { line ->
-            val box = line.boundingBox ?: Rect()
-            val boxCenterX = box.centerX().toFloat()
-            val boxCenterY = box.centerY().toFloat()
-            val distToCenter = hypot(boxCenterX - centerX, boxCenterY - centerY)
+            val distToCenter = hypot(line.centerX - centerX, line.centerY - centerY)
             val centerWeight = (1.0f - (distToCenter / maxDist) * 0.85f).coerceIn(0.15f, 1.0f)
-            val fontHeight = box.height().toFloat()
-            val finalScore = fontHeight * centerWeight
+            val finalScore = line.height * centerWeight
             line to finalScore
         }.sortedByDescending { it.second }
 
@@ -65,14 +54,12 @@ class ParsePriceTagUseCase {
         for ((rubleLine, _) in scoredCandidateLines) {
             val rawLineText = rubleLine.text.trim()
 
-            // Проверяем формат слитной цены (например, "149.90")
             val inlineMatch = inlinePriceRegex.find(rawLineText)
             if (inlineMatch != null) {
                 detectedPrice = "${inlineMatch.groupValues[1]}.${inlineMatch.groupValues[2]}"
                 break
             }
 
-            // Проверяем отдельное целое число рублей
             val rubleNumber = extractLeadingNumber(rawLineText)
             if (rubleNumber != null && rubleNumber != detectedQuantity && rubleNumber.toIntOrNull() in 5..99999) {
                 detectedPrice = rubleNumber
@@ -81,7 +68,7 @@ class ParsePriceTagUseCase {
         }
 
         if (detectedPrice == null) {
-            detectedPrice = parseFallbackPriceFuzzy(allLines, detectedQuantity)
+            detectedPrice = parseFallbackPriceFuzzy(lines, detectedQuantity)
         }
 
         return ParsedPriceTag(
@@ -91,7 +78,7 @@ class ParsePriceTagUseCase {
         )
     }
 
-    private fun extractQuantityWithFuzzy(allLines: List<Text.Line>, fullText: String): Pair<String?, ProductUnit?> {
+    private fun extractQuantityWithFuzzy(allLines: List<OcrTextLine>, fullText: String): Pair<String?, ProductUnit?> {
         for (line in allLines) {
             val normalizedLine = line.text
                 .replace(Regex("""(?<=\d)\s*[rR]\b"""), "г")
@@ -119,7 +106,6 @@ class ParsePriceTagUseCase {
             }
         }
 
-        // Регулярные выражения запасного поиска по всему тексту
         val gramRegex = Regex("""(\d{2,4})\s*[гg][рr]?(?:амм)?(?!\w)""", RegexOption.IGNORE_CASE).find(fullText)?.groupValues?.get(1)
         if (gramRegex != null) return gramRegex to ProductUnit.GRAM
 
@@ -154,7 +140,7 @@ class ParsePriceTagUseCase {
         return if (digitsOnly.isNotEmpty()) digitsOnly else null
     }
 
-    private fun parseFallbackPriceFuzzy(allLines: List<Text.Line>, detectedQuantity: String?): String? {
+    private fun parseFallbackPriceFuzzy(allLines: List<OcrTextLine>, detectedQuantity: String?): String? {
         for (line in allLines) {
             val words = line.text.split(Regex("""\s+"""))
             val hasRubleToken = words.any { FuzzyMatcher.matchesAny(it, rubleTokens, threshold = 0.70) }
@@ -169,10 +155,9 @@ class ParsePriceTagUseCase {
     }
 
     operator fun invoke(rawText: String): ParsedPriceTag {
-        val normalized = rawText
-            .replace(Regex("""(?<=\d)\s*[rR]\b"""), "г")
-            .replace(Regex("""(?<=\d)\s*[gG]\b"""), "г")
-        val (quantity, unit) = extractQuantityWithFuzzy(emptyList(), normalized)
-        return ParsedPriceTag(price = null, quantity = quantity, unit = unit)
+        val lines = rawText.lines()
+            .filter { it.isNotBlank() }
+            .map { OcrTextLine(text = it) }
+        return parseFromLines(lines = lines, fullText = rawText)
     }
 }

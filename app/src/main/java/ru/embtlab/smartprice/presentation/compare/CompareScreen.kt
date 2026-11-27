@@ -25,10 +25,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,7 +41,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -69,19 +66,19 @@ import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
 import ru.embtlab.smartprice.BuildConfig
 import ru.embtlab.smartprice.core.ad.AdConfig
-import ru.embtlab.smartprice.domain.model.settings.CardStylePreset
-import ru.embtlab.smartprice.domain.model.product.DiscountType
-import ru.embtlab.smartprice.domain.model.product.ProductUnit
 import ru.embtlab.smartprice.core.ui.components.AutoScrollLazyColumn
 import ru.embtlab.smartprice.core.ui.components.ad.VkBannerAd
-import ru.embtlab.smartprice.presentation.scanner.CameraOcrScanner
+import ru.embtlab.smartprice.domain.model.product.DiscountType
+import ru.embtlab.smartprice.domain.model.product.ProductUnit
+import ru.embtlab.smartprice.domain.model.settings.CardStylePreset
+import ru.embtlab.smartprice.presentation.compare.components.buttons.VoiceHoldToTalkButton
 import ru.embtlab.smartprice.presentation.compare.components.cards.CompactProductSummaryCard
 import ru.embtlab.smartprice.presentation.compare.components.cards.ProductCard
-import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
 import ru.embtlab.smartprice.presentation.compare.components.cards.SmartSingleFieldCard
-import ru.embtlab.smartprice.presentation.compare.components.buttons.VoiceHoldToTalkButton
+import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
 import ru.embtlab.smartprice.presentation.compare.components.dialogs.HistoryBottomSheet
 import ru.embtlab.smartprice.presentation.compare.components.dialogs.SaveComparisonDialog
+import ru.embtlab.smartprice.presentation.scanner.OcrScannerWithPermission
 import ru.embtlab.smartprice.presentation.theme.icons.Add
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.BookmarkAdd
@@ -102,7 +99,6 @@ fun CompareScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val recentNames by viewModel.recentProductNames.collectAsState()
-    val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
     val recordAudioPermissionState = rememberPermissionState(Manifest.permission.RECORD_AUDIO)
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -135,33 +131,17 @@ fun CompareScreen(
     }
 
     // Режим OCR-сканера ценников
-    if (uiState.scanningProductId != null) {
-        if (cameraPermissionState.status.isGranted) {
-            CameraOcrScanner(
-                onParsed = { parsed ->
-                    val id = uiState.scanningProductId ?: return@CameraOcrScanner
-                    parsed.price?.let { viewModel.onPriceChanged(id, it) }
-                    parsed.quantity?.let { viewModel.onQuantityChanged(id, it) }
-                    parsed.unit?.let { viewModel.onUnitChanged(id, it) }
-                    viewModel.advanceFocusIfCompleted(id)
-                },
-                onClose = { viewModel.stopScanning() }
-            )
-        } else {
-            AlertDialog(
-                onDismissRequest = { viewModel.stopScanning() },
-                title = { Text("Требуется доступ к камере") },
-                text = { Text("Разрешите приложению использовать камеру для распознавания ценников.") },
-                confirmButton = {
-                    Button(onClick = { cameraPermissionState.launchPermissionRequest() }) {
-                        Text("Разрешить")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { viewModel.stopScanning() }) { Text("Отмена") }
-                }
-            )
-        }
+    val scanningId = uiState.scanningProductId
+    if (scanningId != null) {
+        OcrScannerWithPermission(
+            onParsed = { parsed ->
+                parsed.price?.let { viewModel.onPriceChanged(scanningId, it) }
+                parsed.quantity?.let { viewModel.onQuantityChanged(scanningId, it) }
+                parsed.unit?.let { viewModel.onUnitChanged(scanningId, it) }
+                viewModel.advanceFocusIfCompleted(scanningId)
+            },
+            onClose = { viewModel.stopScanning() }
+        )
         return
     }
 
@@ -184,19 +164,25 @@ fun CompareScreen(
             override fun onNameChange(id: String, name: String) = viewModel.onNameChanged(id, name)
             override fun onPriceChange(id: String, price: String) =
                 viewModel.onPriceChanged(id, price)
+
             override fun onQuantityChange(id: String, quantity: String) =
                 viewModel.onQuantityChanged(id, quantity)
+
             override fun onUnitChange(id: String, unit: ProductUnit) =
                 viewModel.onUnitChanged(id, unit)
+
             override fun onDiscountTypeChange(id: String, type: DiscountType) =
                 viewModel.onDiscountTypeChanged(id, type)
+
             override fun onCustomDiscountChange(id: String, percent: String) =
                 viewModel.onCustomDiscountChanged(id, percent)
+
             override fun onScanClick(id: String) = viewModel.startScanning(id)
             override fun onDelete(id: String) = viewModel.onTrashClick(id)
             override fun onCardFocused(id: String) {
                 viewModel.onCardFocused(id)
             }
+
             override fun onEditingFinished(id: String) {
                 viewModel.advanceFocusIfCompleted(id)
             }
@@ -215,7 +201,6 @@ fun CompareScreen(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            // Тап по свободной области экрана сбрасывает фокус с клавиатуры и карточек
             .pointerInput(Unit) {
                 detectTapGestures(onTap = {
                     focusManager.clearFocus()
@@ -281,7 +266,6 @@ fun CompareScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Кнопка микрофона доступна в режимах CLASSIC и SMART_SINGLE_FIELD
                     if (uiState.cardStyle != CardStylePreset.FULL_SCREEN_EDITOR && uiState.isVoiceInputEnabled) {
                         VoiceHoldToTalkButton(
                             targetCardTitle = targetCardTitle,
@@ -292,8 +276,6 @@ fun CompareScreen(
                             onCancelRecording = { viewModel.cancelPushToTalk() }
                         )
                     }
-
-                    // Кнопка добавления товара [+]
                     BadgedBox(
                         badge = {
                             Badge(
@@ -361,7 +343,6 @@ fun CompareScreen(
             }
         },
         bottomBar = {
-            // В сборке free BuildConfig.ADS_ENABLED равен false — код баннера даже не вызывается
             if (BuildConfig.ADS_ENABLED && AdConfig.isBannerEnabled) {
                 AnimatedVisibility(
                     visible = !isKeyboardOpen,
@@ -380,8 +361,6 @@ fun CompareScreen(
             }
         },
     ) { innerPadding ->
-
-        // Если настройки еще не вычитаны из DataStore — ждем первый кадр, не рендеря неверный стиль
         if (!uiState.isSettingsLoaded) {
             Box(
                 modifier = Modifier
@@ -390,12 +369,11 @@ fun CompareScreen(
             )
             return@Scaffold
         }
-
         AutoScrollLazyColumn(
             state = listState,
             focusedIndex = focusedIndex,
             scrollTrigger = focusTrigger,
-            onScrollFinished = { /* no-op */ },
+            onScrollFinished = { },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -417,7 +395,6 @@ fun CompareScreen(
                     }
                 }
             }
-
             items(uiState.items, key = { it.id }) { item ->
                 val calcResult = uiState.results.find { it.product.id == item.id }
                 val isTarget = (item.id == focusedCardId)
@@ -429,7 +406,6 @@ fun CompareScreen(
                             item.quantityInput.isNotBlank() ||
                             item.customDiscountPercentInput.isNotBlank() ||
                             item.discountType != DiscountType.NONE
-
                 when (uiState.cardStyle) {
                     CardStylePreset.CLASSIC -> {
                         ProductCard(
@@ -444,6 +420,7 @@ fun CompareScreen(
                             showScanButton = uiState.isOcrScannerEnabled,
                         )
                     }
+
                     CardStylePreset.SMART_SINGLE_FIELD -> {
                         SmartSingleFieldCard(
                             item = item,
@@ -457,6 +434,7 @@ fun CompareScreen(
                             showScanButton = uiState.isOcrScannerEnabled,
                         )
                     }
+
                     CardStylePreset.FULL_SCREEN_EDITOR -> {
                         CompactProductSummaryCard(
                             item = item,
@@ -470,7 +448,6 @@ fun CompareScreen(
                 }
             }
         }
-
         if (uiState.isSaveDialogOpen) {
             SaveComparisonDialog(
                 titleInput = uiState.saveDialogTitleInput,
@@ -479,7 +456,6 @@ fun CompareScreen(
                 onDismiss = { viewModel.dismissSaveDialog() }
             )
         }
-
         if (uiState.isHistorySheetOpen) {
             val historyList by viewModel.history.collectAsState()
             HistoryBottomSheet(

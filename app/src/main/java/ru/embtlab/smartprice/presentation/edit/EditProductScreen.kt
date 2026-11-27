@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,7 +31,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -45,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -55,17 +52,17 @@ import androidx.compose.ui.unit.dp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
-import ru.embtlab.smartprice.domain.model.product.DiscountType
-import ru.embtlab.smartprice.domain.model.product.ProductConstants
-import ru.embtlab.smartprice.domain.usecase.voice.ParseVoiceInputUseCase
-import ru.embtlab.smartprice.presentation.scanner.CameraOcrScanner
-import ru.embtlab.smartprice.presentation.compare.components.common.DiscountSelectorRow
-import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
 import ru.embtlab.smartprice.core.ui.components.UnitDropdownMenu
 import ru.embtlab.smartprice.core.ui.dialogs.VoiceRecognitionBottomSheet
 import ru.embtlab.smartprice.core.util.InputFormatters
+import ru.embtlab.smartprice.domain.model.product.DiscountType
+import ru.embtlab.smartprice.domain.model.product.ProductConstants
 import ru.embtlab.smartprice.domain.model.product.ProductUnit
+import ru.embtlab.smartprice.domain.usecase.voice.ParseVoiceInputUseCase
 import ru.embtlab.smartprice.presentation.compare.CompareViewModel
+import ru.embtlab.smartprice.presentation.compare.components.common.DiscountSelectorRow
+import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
+import ru.embtlab.smartprice.presentation.scanner.OcrScannerWithPermission
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.ArrowBack
 import ru.embtlab.smartprice.presentation.theme.icons.Camera
@@ -88,17 +85,13 @@ fun EditProductScreen(
         return
     }
 
-    val context = LocalContext.current
     val focusManager = LocalFocusManager.current
-    val cameraPermissionState = rememberPermissionState(Manifest.permission.CAMERA)
     val audioPermissionState = rememberPermissionState(Manifest.permission.RECORD_AUDIO)
     val parseVoiceInputUseCase = remember { ParseVoiceInputUseCase() }
 
     val allCatalogPresets = ProductConstants.CATALOG_PRODUCT_PRESETS
-
     var isVoiceDialogOpen by remember { mutableStateOf(false) }
 
-    // Если открыт голосовой диалог — рендерим встроенную шторку
     if (isVoiceDialogOpen) {
         VoiceRecognitionBottomSheet(
             targetTitle = item.name.ifBlank { "Товар" },
@@ -116,44 +109,38 @@ fun EditProductScreen(
         )
     }
 
-    // Режим OCR-сканера
+    // Единый компонент сканера с проверкой разрешений
     if (uiState.scanningProductId == productId) {
-        if (cameraPermissionState.status.isGranted) {
-            CameraOcrScanner(
-                onParsed = { parsed ->
-                    parsed.price?.let { viewModel.onPriceChanged(productId, it) }
-                    parsed.quantity?.let { viewModel.onQuantityChanged(productId, it) }
-                    parsed.unit?.let { viewModel.onUnitChanged(productId, it) }
-                    viewModel.advanceFocusIfCompleted(productId)
-                },
-                onClose = { viewModel.stopScanning() }
-            )
-        } else {
-            AlertDialog(
-                onDismissRequest = { viewModel.stopScanning() },
-                title = { Text("Требуется доступ к камере") },
-                text = { Text("Разрешите приложению использовать камеру для распознавания ценников.") },
-                confirmButton = {
-                    Button(onClick = { cameraPermissionState.launchPermissionRequest() }) {
-                        Text("Разрешить")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { viewModel.stopScanning() }) { Text("Отмена") }
-                }
-            )
-        }
+        OcrScannerWithPermission(
+            onParsed = { parsed ->
+                parsed.price?.let { viewModel.onPriceChanged(productId, it) }
+                parsed.quantity?.let { viewModel.onQuantityChanged(productId, it) }
+                parsed.unit?.let { viewModel.onUnitChanged(productId, it) }
+                viewModel.advanceFocusIfCompleted(productId)
+            },
+            onClose = { viewModel.stopScanning() }
+        )
         return
     }
 
     val cardListener = remember(viewModel) {
         object : ProductCardListener {
             override fun onNameChange(id: String, name: String) = viewModel.onNameChanged(id, name)
-            override fun onPriceChange(id: String, price: String) = viewModel.onPriceChanged(id, price)
-            override fun onQuantityChange(id: String, quantity: String) = viewModel.onQuantityChanged(id, quantity)
-            override fun onUnitChange(id: String, unit: ProductUnit) = viewModel.onUnitChanged(id, unit)
-            override fun onDiscountTypeChange(id: String, type: DiscountType) = viewModel.onDiscountTypeChanged(id, type)
-            override fun onCustomDiscountChange(id: String, percent: String) = viewModel.onCustomDiscountChanged(id, percent)
+            override fun onPriceChange(id: String, price: String) =
+                viewModel.onPriceChanged(id, price)
+
+            override fun onQuantityChange(id: String, quantity: String) =
+                viewModel.onQuantityChanged(id, quantity)
+
+            override fun onUnitChange(id: String, unit: ProductUnit) =
+                viewModel.onUnitChanged(id, unit)
+
+            override fun onDiscountTypeChange(id: String, type: DiscountType) =
+                viewModel.onDiscountTypeChanged(id, type)
+
+            override fun onCustomDiscountChange(id: String, percent: String) =
+                viewModel.onCustomDiscountChanged(id, percent)
+
             override fun onScanClick(id: String) = viewModel.startScanning(id)
             override fun onDelete(id: String) = viewModel.onTrashClick(id)
             override fun onCardFocused(id: String) {}
@@ -170,7 +157,6 @@ fun EditProductScreen(
                     }
                 },
                 actions = {
-                    // Микрофон
                     if (uiState.isVoiceInputEnabled) {
                         IconButton(
                             onClick = {
@@ -189,7 +175,6 @@ fun EditProductScreen(
                         }
                     }
 
-                    // Сканер ценников (OCR)
                     if (uiState.isOcrScannerEnabled) {
                         IconButton(onClick = { viewModel.startScanning(item.id) }) {
                             Icon(
@@ -286,7 +271,6 @@ fun EditProductScreen(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
-
                     if (recentNames.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(14.dp))
                         Text(
@@ -316,7 +300,9 @@ fun EditProductScreen(
                                             Icon(
                                                 imageVector = AppIcons.Default.Close,
                                                 contentDescription = "Удалить",
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                                    alpha = 0.7f
+                                                ),
                                                 modifier = Modifier.size(12.dp)
                                             )
                                         }
@@ -331,7 +317,6 @@ fun EditProductScreen(
                             }
                         }
                     }
-
                     Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = "Каталог товаров",
@@ -359,8 +344,7 @@ fun EditProductScreen(
                     }
                 }
             }
-
-            // Блок 2: Стоимость и объём
+// Блок 2: Стоимость и объём
             Card(
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(
@@ -403,7 +387,8 @@ fun EditProductScreen(
                         OutlinedTextField(
                             value = item.quantityInput,
                             onValueChange = {
-                                val sanitized = InputFormatters.sanitizeQuantity(it, item.quantityInput)
+                                val sanitized =
+                                    InputFormatters.sanitizeQuantity(it, item.quantityInput)
                                 viewModel.onQuantityChanged(item.id, sanitized)
                             },
                             label = { Text("Количество") },
@@ -423,8 +408,7 @@ fun EditProductScreen(
                     }
                 }
             }
-
-            // Блок 3: Акции и скидки
+// Блок 3: Акции и скидки
             Card(
                 shape = MaterialTheme.shapes.medium,
                 colors = CardDefaults.cardColors(

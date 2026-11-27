@@ -10,19 +10,19 @@ import ru.embtlab.smartprice.core.analytics.AnalyticsManager
 
 class AppDistributionInitializer : DistributionInitializer {
     override fun initialize(application: Application) {
-        //AnalyticsManager.init(application)
+        AnalyticsManager.init(application)
+
         if (BuildConfig.DEBUG) {
             MyTargetManager.setDebugMode(true)
             if (AdConfig.testDeviceIds.isNotEmpty()) {
-
                 val config = MyTargetConfig.Builder()
                     .withTestDevices(*AdConfig.testDeviceIds.toTypedArray())
                     .build()
                 MyTargetManager.setSdkConfig(config)
             }
         }
-//        MyTargetManager.initSdk(application)
 
-//        AdManager.markSdkInitialized()
+        MyTargetManager.initSdk(application)
+        AdManager.markSdkInitialized()
     }
 }
