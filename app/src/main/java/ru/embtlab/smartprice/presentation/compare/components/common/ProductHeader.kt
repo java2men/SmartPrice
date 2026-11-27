@@ -71,7 +71,10 @@ fun ProductHeader(
                 .weight(1f)
                 .height(38.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .clickable { showSheet = true }
+                .clickable {
+                    listener.onCardFocused(id)
+                    showSheet = true
+                }
         ) {
             Box(
                 modifier = Modifier
@@ -95,7 +98,10 @@ fun ProductHeader(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (showScanButton) {
-                IconButton(onClick = { listener.onScanClick(id) }) {
+                IconButton(onClick = {
+                    listener.onCardFocused(id)
+                    listener.onScanClick(id)
+                }) {
                     Icon(
                         imageVector = AppIcons.Default.Camera,
                         contentDescription = "Сканировать ценник",

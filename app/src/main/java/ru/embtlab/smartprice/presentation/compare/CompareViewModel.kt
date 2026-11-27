@@ -81,18 +81,22 @@ class CompareViewModel @Inject constructor(
     }
 
     fun onUnitChanged(productId: String, newUnit: ProductUnit) {
+        onCardFocused(productId)
         updateProduct(productId) { it.copy(unit = newUnit) }
     }
 
     fun onDiscountTypeChanged(productId: String, newType: DiscountType) {
+        onCardFocused(productId)
         updateProduct(productId) { it.copy(discountType = newType) }
     }
 
     fun onCustomDiscountChanged(productId: String, newPercent: String) {
+        onCardFocused(productId)
         updateProduct(productId) { it.copy(customDiscountPercentInput = newPercent) }
     }
 
     fun onNameChanged(productId: String, newName: String) {
+        onCardFocused(productId)
         updateProduct(productId) { it.copy(name = newName) }
         if (newName.isNotBlank()) {
             viewModelScope.launch {
@@ -100,6 +104,7 @@ class CompareViewModel @Inject constructor(
             }
         }
     }
+
 
     fun removeRecentName(name: String) {
         viewModelScope.launch {

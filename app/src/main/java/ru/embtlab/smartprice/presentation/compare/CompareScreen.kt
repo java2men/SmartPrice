@@ -361,7 +361,7 @@ fun CompareScreen(
             }
         },
     ) { innerPadding ->
-        
+
         AutoScrollLazyColumn(
             state = listState,
             focusedIndex = focusedIndex,

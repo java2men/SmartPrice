@@ -270,7 +270,8 @@ fun SmartSingleFieldCard(
 
                 UnitDropdownMenu(
                     selectedUnit = item.unit,
-                    onUnitSelect = { listener.onUnitChange(item.id, it) }
+                    onUnitSelect = { listener.onUnitChange(item.id, it) },
+                    onMenuOpened = { listener.onCardFocused(item.id) }
                 )
             }
 
