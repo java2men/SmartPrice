@@ -361,14 +361,7 @@ fun CompareScreen(
             }
         },
     ) { innerPadding ->
-        if (!uiState.isSettingsLoaded) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            )
-            return@Scaffold
-        }
+        
         AutoScrollLazyColumn(
             state = listState,
             focusedIndex = focusedIndex,

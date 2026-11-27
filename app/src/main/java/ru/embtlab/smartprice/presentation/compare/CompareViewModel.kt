@@ -230,12 +230,10 @@ class CompareViewModel @Inject constructor(
             ProductItem(name = "Товар 2")
         )
         _uiState.update { state ->
-            CompareUiState(
+            state.copy(
                 items = initialItems,
-                cardStyle = state.cardStyle,
-                isSettingsLoaded = state.isSettingsLoaded,
-                isVoiceInputEnabled = state.isVoiceInputEnabled,
-                isOcrScannerEnabled = state.isOcrScannerEnabled,
+                results = emptyList(),
+                hasIncompatibleUnits = false,
                 focusedCardId = initialItems.first().id
             )
         }
@@ -245,6 +243,7 @@ class CompareViewModel @Inject constructor(
         lastBackupState = _uiState.value.items
         reset()
     }
+
 
     fun undoReset() {
         val backup = lastBackupState ?: return
