@@ -13,7 +13,7 @@ IGNORE_DIRS = {
     ".git", ".gradle", ".idea", ".cxx", "build", "__pycache__",
     "node_modules", "captures", "jniLibs", "ffmpeg", "quickjs",
     "icons", "include", "mimalloc", "cpython", "bak",
-    "test", "androidTest", "gradle"
+    "test", "androidTest", "schemas"
 }
 
 # Игнорируемые пути (относительно корня проекта)
@@ -30,7 +30,7 @@ IGNORE_FILES = {
 
 ALLOWED_EXTENSIONS = {
     ".kt", ".java", ".py", ".c", ".cpp", ".h",
-    ".xml", ".gradle", ".kts", ".pro", ".cmake"
+    ".xml", ".gradle", ".kts", ".pro", ".cmake", ".toml"
 }
 
 
@@ -48,14 +48,14 @@ def collect_files(root: Path) -> list[Path]:
             d for d in dirs
             if d not in IGNORE_DIRS and not d.startswith(".")
         ])
-        
+
         for file_name in sorted(files):
             if file_name in IGNORE_FILES:
                 continue
             file_path = Path(current_root) / file_name
             if OUTPUT_DIR.resolve() in file_path.resolve().parents:
                 continue
-            
+
             rel_posix = file_path.relative_to(root).as_posix()
             if should_skip_path(rel_posix):
                 continue
