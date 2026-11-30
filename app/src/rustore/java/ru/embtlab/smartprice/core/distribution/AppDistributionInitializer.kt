@@ -14,7 +14,7 @@ class AppDistributionInitializer : DistributionInitializer {
             MobileAds.enableLogging(true)
         }
         MobileAds.initialize(application) {
-            AdManager.markSdkInitialized()
+            AdManager.onSdkInitialized(application)
         }
     }
 }
