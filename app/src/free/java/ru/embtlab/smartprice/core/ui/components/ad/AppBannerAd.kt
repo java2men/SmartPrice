@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun VkBannerAd(
+fun AppBannerAd(
     modifier: Modifier = Modifier,
-    slotId: Int = 0,
+    adUnitId: String = "",
     onAdLoaded: () -> Unit = {},
     onAdFailed: (String) -> Unit = {}
-) {}
+) {
+    // Заглушка для свободной сборки без рекламы
+}

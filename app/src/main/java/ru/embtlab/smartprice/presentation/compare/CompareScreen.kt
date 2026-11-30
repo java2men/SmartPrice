@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
 import ru.embtlab.smartprice.BuildConfig
 import ru.embtlab.smartprice.core.ad.AdConfig
 import ru.embtlab.smartprice.core.ui.components.AutoScrollLazyColumn
-import ru.embtlab.smartprice.core.ui.components.ad.VkBannerAd
+import ru.embtlab.smartprice.core.ui.components.ad.AppBannerAd
 import ru.embtlab.smartprice.domain.model.product.DiscountType
 import ru.embtlab.smartprice.domain.model.product.ProductUnit
 import ru.embtlab.smartprice.domain.model.settings.CardStylePreset
@@ -354,13 +354,12 @@ fun CompareScreen(
                             .navigationBarsPadding(),
                         color = MaterialTheme.colorScheme.surface
                     ) {
-                        VkBannerAd(modifier = Modifier.fillMaxWidth())
+                        AppBannerAd(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
         },
     ) { innerPadding ->
-
         AutoScrollLazyColumn(
             state = listState,
             focusedIndex = focusedIndex,

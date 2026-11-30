@@ -54,9 +54,9 @@ android {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice"
 
-            // Ключи для сборки под RuStore
             buildConfigField("String", "MY_TRACKER_KEY", "\"68878970625945961690\"")
-            buildConfigField("int", "VK_BANNER_SLOT_ID", "2093874")
+            // Демо-блок РСЯ. После создания площадки в РСЯ замените на R-M-XXXXXX-X
+            buildConfigField("String", "YANDEX_BANNER_ID", "\"demo-banner-yandex\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
 
@@ -64,9 +64,9 @@ android {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice.play"
 
-            // Отдельные ключи из кабинетов, созданные для Google Play версии:
             buildConfigField("String", "MY_TRACKER_KEY", "\"25906024298703320363\"")
-            buildConfigField("int", "VK_BANNER_SLOT_ID", "2094146") // ID слота для площадки Google Play
+            // Демо-блок РСЯ. После создания площадки в РСЯ замените на R-M-XXXXXX-X
+            buildConfigField("String", "YANDEX_BANNER_ID", "\"demo-banner-yandex\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
 
@@ -75,9 +75,8 @@ android {
             applicationId = "ru.embtlab.smartprice.dev"
             versionNameSuffix = "-dev"
 
-            // В свободной сборке ключи пустые, реклама отключена
             buildConfigField("String", "MY_TRACKER_KEY", "\"\"")
-            buildConfigField("int", "VK_BANNER_SLOT_ID", "0")
+            buildConfigField("String", "YANDEX_BANNER_ID", "\"\"")
             buildConfigField("Boolean", "ADS_ENABLED", "false")
         }
     }
@@ -127,22 +126,15 @@ dependencies {
 
     implementation(libs.androidx.core.splashscreen)
 
-    // Реклама и аналитика VK
-//    implementation(libs.vk.ads.sdk)
-//    implementation(libs.mytracker.sdk)
-//    implementation(libs.google.play.services.ads.identifier)
-
-    // Зависимости для RuStore (через add)
-    add("rustoreImplementation", libs.vk.ads.sdk)
+    // Зависимости для RuStore
+    add("rustoreImplementation", libs.yandex.mobileads)
     add("rustoreImplementation", libs.mytracker.sdk)
-    add("rustoreImplementation", libs.google.play.services.ads.identifier)
 
-    // Зависимости для Google Play (через add)
-    add("googleImplementation", libs.vk.ads.sdk)
+    // Зависимости для Google Play
+    add("googleImplementation", libs.yandex.mobileads)
     add("googleImplementation", libs.mytracker.sdk)
-    add("googleImplementation", libs.google.play.services.ads.identifier)
 
-    // Для free ничего из этого не подключается!
+    // Для free рекламные SDK не подключаются
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

@@ -13,7 +13,6 @@
 -keep @androidx.room.Entity class *
 -dontwarn androidx.room.paging.**
 
-# Сохраняем имена enum-значений (используются в ProductListConverter и SettingsDataStore через valueOf)
 -keepclassmembers enum ru.embtlab.smartprice.domain.model.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
@@ -39,13 +38,10 @@
 -dontwarn androidx.camera.**
 
 # ==========================================
-# 5. РЕКЛАМА И АНАЛИТИКА VK (MYTARGET / MYTRACKER)
+# 5. YANDEX MOBILE ADS (РСЯ) И MYTRACKER
 # ==========================================
--keep class com.my.target.** { *; }
--keep class com.my.tracker.** { *; }
--dontwarn com.my.target.**
--dontwarn com.my.tracker.**
+-keep class com.yandex.mobile.ads.** { *; }
+-dontwarn com.yandex.mobile.ads.**
 
-# Advertising ID (Google Play Services)
--keep class com.google.android.gms.ads.identifier.** { *; }
--dontwarn com.google.android.gms.ads.identifier.**
+-keep class com.my.tracker.** { *; }
+-dontwarn com.my.tracker.**
