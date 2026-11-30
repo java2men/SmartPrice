@@ -185,6 +185,12 @@ class CompareViewModel @Inject constructor(
             } else {
                 state.focusedCardId
             }
+
+            AnalyticsManager.trackEvent(
+                AnalyticsEvents.PRODUCT_REMOVED,
+                mapOf(AnalyticsEvents.Params.ITEMS_COUNT to updatedList.size.toString())
+            )
+
             state.copy(
                 items = updatedList,
                 results = results,
@@ -246,6 +252,10 @@ class CompareViewModel @Inject constructor(
 
     fun resetWithBackup() {
         lastBackupState = _uiState.value.items
+        AnalyticsManager.trackEvent(
+            AnalyticsEvents.COMPARISON_RESET,
+            mapOf(AnalyticsEvents.Params.ITEMS_COUNT to _uiState.value.items.size.toString())
+        )
         reset()
     }
 
@@ -467,8 +477,9 @@ class CompareViewModel @Inject constructor(
     }
 
     fun deleteHistoryItem(id: Long) {
+        AnalyticsManager.trackEvent(AnalyticsEvents.HISTORY_ITEM_DELETED)
         viewModelScope.launch {
-            deleteComparisonUseCase(id) // <-- Теперь через Use Case
+            deleteComparisonUseCase(id)
         }
     }
 

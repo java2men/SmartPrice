@@ -26,7 +26,9 @@ ksp {
 android {
     namespace = "ru.embtlab.smartprice"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -72,7 +74,7 @@ android {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice"
 
-            buildConfigField("String", "MY_TRACKER_KEY", "\"68878970625945961690\"")
+            buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("APPMETRICA_API_KEY")}\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("RUSTORE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
@@ -81,7 +83,7 @@ android {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice.play"
 
-            buildConfigField("String", "MY_TRACKER_KEY", "\"25906024298703320363\"")
+            buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("APPMETRICA_API_KEY")}\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("GOOGLE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
@@ -91,7 +93,7 @@ android {
             applicationId = "ru.embtlab.smartprice.dev"
             versionNameSuffix = "-dev"
 
-            buildConfigField("String", "MY_TRACKER_KEY", "\"\"")
+            buildConfigField("String", "APPMETRICA_API_KEY", "\"\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"\"")
             buildConfigField("Boolean", "ADS_ENABLED", "false")
         }
@@ -104,7 +106,7 @@ android {
 
     sourceSets {
         getByName("androidTest") {
-            assets.srcDirs("$projectDir/schemas")
+            assets.directories.add("$projectDir/schemas")
         }
     }
 }
@@ -144,11 +146,11 @@ dependencies {
 
     // Зависимости для RuStore
     add("rustoreImplementation", libs.yandex.mobileads)
-    add("rustoreImplementation", libs.mytracker.sdk)
+    add("rustoreImplementation", libs.appmetrica.analytics)
 
     // Зависимости для Google Play
     add("googleImplementation", libs.yandex.mobileads)
-    add("googleImplementation", libs.mytracker.sdk)
+    add("googleImplementation", libs.appmetrica.analytics)
 
     // Для free рекламные SDK не подключаются
 

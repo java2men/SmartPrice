@@ -4,13 +4,13 @@ coreKtx = "1.19.1"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
-lifecycleRuntimeKtx = "2.11.0"
+lifecycleRuntimeKtx = "2.11.1"
 activityCompose = "1.13.0"
 kotlin = "2.4.21"
-composeBom = "2026.09.00"
-lifecycleViewmodelCompose = "2.11.0"
+composeBom = "2026.11.01"
+lifecycleViewmodelCompose = "2.11.1"
 room = "2.8.5"
-datastorePreferences = "1.2.1"
+datastorePreferences = "1.3.0"
 hilt = "2.60.1"
 hiltNavigationCompose = "1.4.0"
 navigationCompose = "2.10.2"
@@ -19,8 +19,8 @@ camerax = "1.6.2"
 mlkitTextRecognition = "16.0.1"
 accompanistPermissions = "0.37.3"
 coreSplashscreen = "1.2.0"
-yandexMobileAds = "7.18.2"
-myTracker = "3.6.0"
+yandexMobileAds = "8.6.0"
+appmetrica = "8.6.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -75,8 +75,8 @@ androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscree
 # Yandex Mobile Ads SDK (РСЯ)
 yandex-mobileads = { group = "com.yandex.android", name = "mobileads", version.ref = "yandexMobileAds" }
 
-# MyTracker SDK
-mytracker-sdk = { group = "com.my.tracker", name = "mytracker-sdk", version.ref = "myTracker" }
+# AppMetrica SDK
+appmetrica-analytics = { group = "io.appmetrica.analytics", name = "analytics", version.ref = "appmetrica" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -1,8 +1,8 @@
 # ==========================================
-# 1. ОБЩИЕ ПРАВИЛА И АТРИБУТЫ
+# 1. ОБЩИЕ ПРАВИЛА И АТРИБУТЫ (ДЛЯ R8 И APPMETRICA CRASH REPORTING)
 # ==========================================
--keepattributes Signature, InnerClasses, EnclosingMethod
--keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+-keepattributes Exceptions, Signature, InnerClasses, EnclosingMethod, Deprecated
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations, *Annotation*
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
 
@@ -13,6 +13,7 @@
 -keep @androidx.room.Entity class *
 -dontwarn androidx.room.paging.**
 
+# Сохраняем имена enum-значений (используются в ProductListConverter и SettingsDataStore через valueOf)
 -keepclassmembers enum ru.embtlab.smartprice.domain.model.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
@@ -38,10 +39,10 @@
 -dontwarn androidx.camera.**
 
 # ==========================================
-# 5. YANDEX MOBILE ADS (РСЯ) И MYTRACKER
+# 5. YANDEX MOBILE ADS (РСЯ 8.6.0) И APPMETRICA (8.6.0)
 # ==========================================
 -keep class com.yandex.mobile.ads.** { *; }
 -dontwarn com.yandex.mobile.ads.**
 
--keep class com.my.tracker.** { *; }
--dontwarn com.my.tracker.**
+-keep class io.appmetrica.analytics.** { *; }
+-dontwarn io.appmetrica.analytics.**

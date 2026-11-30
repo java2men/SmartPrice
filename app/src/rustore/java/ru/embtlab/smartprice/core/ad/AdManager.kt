@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import ru.embtlab.smartprice.core.analytics.AnalyticsManager
 
 object AdManager {
     private const val TAG = "AdManager"
@@ -57,8 +58,7 @@ object AdManager {
 
         val safeWidth = widthDp.coerceAtLeast(320)
         val newBanner = BannerAdView(context).apply {
-            setAdUnitId(AdConfig.YANDEX_BANNER_COMPARE_BLOCK_ID)
-            setAdSize(BannerAdSize.inlineSize(context, safeWidth, maxHeightDp))
+            setAdSize(BannerAdSize.inline(context, safeWidth, maxHeightDp))
             setBannerAdEventListener(object : BannerAdEventListener {
                 override fun onAdLoaded() {
                     Log.d(TAG, "Баннер РСЯ предзагружен и готов к показу")
@@ -71,17 +71,18 @@ object AdManager {
                 override fun onAdFailedToLoad(error: AdRequestError) {
                     Log.w(TAG, "Не удалось загрузить баннер РСЯ: ${error.description} (код: ${error.code})")
                     isLoading = false
-                    // Если баннер ещё ни разу не был загружен — прячем контейнер и планируем повтор
                     if (!_isBannerReady.value) {
                         scheduleRetry()
                     }
                 }
 
                 override fun onAdClicked() {}
-                override fun onLeftApplication() {}
-                override fun onReturnedToApplication() {}
                 override fun onImpression(impressionData: ImpressionData?) {
                     Log.d(TAG, "Засчитан показ баннера РСЯ")
+                    AnalyticsManager.trackYandexAdRevenue(
+                        impressionData = impressionData,
+                        adUnitId = AdConfig.YANDEX_BANNER_COMPARE_BLOCK_ID
+                    )
                 }
             })
         }
@@ -106,11 +107,12 @@ object AdManager {
 
     private fun requestAdLoad() {
         val banner = preloadedBannerView ?: return
-        if (isLoading || !_isSdkInitialized.value) return
+        if (isLoading || !_isSdkInitialized.value || !AdConfig.isBannerEnabled) return
 
         isLoading = true
         Log.d(TAG, "Отправка запроса на загрузку баннера РСЯ...")
-        banner.loadAd(AdRequest.Builder().build())
+        val adRequest = AdRequest.Builder(AdConfig.YANDEX_BANNER_COMPARE_BLOCK_ID).build()
+        banner.loadAd(adRequest)
     }
 
     private fun scheduleRetry() {
@@ -140,20 +142,18 @@ object AdManager {
         runCatching {
             cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: Network) {
-                    // Сеть появилась или пользователь отключил/переключил VPN
                     scope.launch {
                         if (!_isBannerReady.value) {
                             Log.d(TAG, "Сеть восстановлена — перезапускаем загрузку баннера РСЯ")
                             retryAttempt = 0
                             retryJob?.cancel()
-                            delay(1000L) // Даём 1 сек на стабилизацию DNS после смены сети/VPN
+                            delay(1000L)
                             requestAdLoad()
                         }
                     }
                 }
 
                 override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                    // Срабатывает при отключении VPN-транспорта (TRANSPORT_VPN исчезает)
                     val hasVpn = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
                     if (!hasVpn && !_isBannerReady.value) {
                         scope.launch {

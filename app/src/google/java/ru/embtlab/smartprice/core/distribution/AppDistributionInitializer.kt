@@ -1,7 +1,7 @@
 package ru.embtlab.smartprice.core.distribution
 
 import android.app.Application
-import com.yandex.mobile.ads.common.MobileAds
+import com.yandex.mobile.ads.common.YandexAds
 import ru.embtlab.smartprice.BuildConfig
 import ru.embtlab.smartprice.core.ad.AdManager
 import ru.embtlab.smartprice.core.analytics.AnalyticsManager
@@ -11,9 +11,9 @@ class AppDistributionInitializer : DistributionInitializer {
         AnalyticsManager.init(application)
 
         if (BuildConfig.DEBUG) {
-            MobileAds.enableLogging(true)
+            YandexAds.enableLogging(true)
         }
-        MobileAds.initialize(application) {
+        YandexAds.initialize(application) {
             AdManager.onSdkInitialized(application)
         }
     }

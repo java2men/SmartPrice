@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +55,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.flow.collectLatest
 import ru.embtlab.smartprice.core.ui.components.UnitDropdownMenu
 import ru.embtlab.smartprice.domain.model.product.CalculatedItem
 import ru.embtlab.smartprice.domain.model.product.DiscountType
@@ -111,25 +117,53 @@ fun SmartSingleFieldCard(
     }
 
     var isFieldFocused by remember { mutableStateOf(false) }
-    var rawText by remember {
-        mutableStateOf(
-            if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty())
-                "${item.priceInput} / ${item.quantityInput}"
-            else item.priceInput
-        )
+
+    val initialFormatted = remember(item.id) {
+        if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty()) {
+            "${item.priceInput} / ${item.quantityInput}"
+        } else {
+            item.priceInput
+        }
+    }
+    val combinedState = rememberTextFieldState(initialText = initialFormatted)
+
+    // UI -> ViewModel (при вводе с клавиатуры)
+    LaunchedEffect(combinedState, item.id) {
+        snapshotFlow { combinedState.text.toString() }.collectLatest { currentText ->
+            val tokens = currentText.split(Regex("""[\s/]+""")).filter { it.isNotEmpty() }
+            if (tokens.isEmpty()) {
+                if (item.priceInput.isNotEmpty()) listener.onPriceChange(item.id, "")
+                if (item.quantityInput.isNotEmpty()) listener.onQuantityChange(item.id, "")
+            } else {
+                val newPrice = tokens[0]
+                if (newPrice != item.priceInput) {
+                    listener.onPriceChange(item.id, newPrice)
+                }
+                val newQuantity = if (tokens.size > 1) tokens[1] else ""
+                if (newQuantity != item.quantityInput) {
+                    listener.onQuantityChange(item.id, newQuantity)
+                }
+            }
+        }
     }
 
+    // ViewModel -> UI (при OCR-сканере, голосе, очистке или восстановлении из истории)
     LaunchedEffect(item.priceInput, item.quantityInput, isFieldFocused) {
         if (!isFieldFocused) {
-            rawText = if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty()) {
+            val formatted = if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty()) {
                 "${item.priceInput} / ${item.quantityInput}"
             } else if (item.priceInput.isNotEmpty()) {
                 item.priceInput
             } else {
                 ""
             }
+            if (combinedState.text.toString() != formatted) {
+                combinedState.setTextAndPlaceCursorAtEnd(formatted)
+            }
         }
     }
+
+
 
     Card(
         modifier = modifier
@@ -187,7 +221,7 @@ fun SmartSingleFieldCard(
                     modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.CenterStart
                 ) {
-                    if (rawText.isEmpty()) {
+                    if (combinedState.text.isEmpty()) {
                         Text(
                             text = "Цена / Кол-во (напр. 150/0.9)",
                             style = MaterialTheme.typography.bodyMedium,
@@ -195,23 +229,40 @@ fun SmartSingleFieldCard(
                         )
                     }
                     BasicTextField(
-                        value = rawText,
-                        onValueChange = { input ->
-                            val filtered = input.filter { it.isDigit() || it == '.' || it == ',' || it == ' ' || it == '/' }
-                            rawText = filtered
-                            val tokens = filtered.split(Regex("""[\s/]+""")).filter { it.isNotEmpty() }
-                            if (tokens.isEmpty()) {
-                                listener.onPriceChange(item.id, "")
-                                listener.onQuantityChange(item.id, "")
-                            } else {
-                                val cleanPrice = InputFormatters.sanitizePrice(tokens[0], item.priceInput)
-                                listener.onPriceChange(item.id, cleanPrice)
-                                if (tokens.size > 1) {
-                                    val cleanQuantity = InputFormatters.sanitizeQuantity(tokens[1], item.quantityInput)
-                                    listener.onQuantityChange(item.id, cleanQuantity)
-                                } else {
-                                    listener.onQuantityChange(item.id, "")
+                        state = combinedState,
+                        inputTransformation = InputTransformation {
+                            val raw = asCharSequence().toString()
+                            val filtered = raw.filter {
+                                it.isDigit() || it == '.' || it == ',' || it == ' ' || it == '/'
+                            }
+                            val tokens =
+                                filtered.split(Regex("""[\s/]+""")).filter { it.isNotEmpty() }
+                            val sanitized = when {
+                                tokens.isEmpty() -> filtered
+                                tokens.size == 1 -> {
+                                    val cleanPrice =
+                                        InputFormatters.sanitizePrice(tokens[0], item.priceInput)
+                                    val trailingSeparator =
+                                        filtered.dropWhile { it != ' ' && it != '/' }
+                                    cleanPrice + trailingSeparator
                                 }
+
+                                else -> {
+                                    val cleanPrice =
+                                        InputFormatters.sanitizePrice(tokens[0], item.priceInput)
+                                    val cleanQuantity = InputFormatters.sanitizeQuantity(
+                                        tokens[1],
+                                        item.quantityInput
+                                    )
+                                    val separator = filtered
+                                        .dropWhile { it.isDigit() || it == '.' || it == ',' }
+                                        .takeWhile { it == ' ' || it == '/' }
+                                        .ifEmpty { " / " }
+                                    "$cleanPrice$separator$cleanQuantity"
+                                }
+                            }
+                            if (sanitized != raw) {
+                                replace(0, length, sanitized)
                             }
                         },
                         textStyle = TextStyle(
@@ -220,23 +271,18 @@ fun SmartSingleFieldCard(
                             color = MaterialTheme.colorScheme.onSurface
                         ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        singleLine = true,
+                        lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Phone,
                             imeAction = if (isDiscountOpen) ImeAction.Next else ImeAction.Done
                         ),
-                        keyboardActions = KeyboardActions(
-                            onNext = {
-                                if (isDiscountOpen) {
-                                    discountFocusRequester.requestFocus()
-                                } else {
-                                    dismissKeyboardAndFocus()
-                                }
-                            },
-                            onDone = {
+                        onKeyboardAction = {
+                            if (isDiscountOpen) {
+                                discountFocusRequester.requestFocus()
+                            } else {
                                 dismissKeyboardAndFocus()
                             }
-                        ),
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(fieldFocusRequester)
