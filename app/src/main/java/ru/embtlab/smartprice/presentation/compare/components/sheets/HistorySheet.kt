@@ -1,5 +1,5 @@
 // presentation/compare/components/dialogs/HistoryBottomSheet.kt
-package ru.embtlab.smartprice.presentation.compare.components.bottomsheets
+package ru.embtlab.smartprice.presentation.compare.components.sheets
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -18,7 +18,7 @@ import ru.embtlab.smartprice.presentation.theme.icons.Delete
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HistoryBottomSheet(
+fun HistorySheet(
     historyList: List<SavedComparison>,
     onRestore: (SavedComparison) -> Unit, // <-- Восстановление
     onDelete: (Long) -> Unit,

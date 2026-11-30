@@ -27,7 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import ru.embtlab.smartprice.presentation.compare.components.bottomsheets.EditNameBottomSheet
+import ru.embtlab.smartprice.presentation.compare.components.sheets.EditNameSheet
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.Camera
 import ru.embtlab.smartprice.presentation.theme.icons.Delete
@@ -47,7 +47,7 @@ fun ProductHeader(
     var showSheet by remember { mutableStateOf(false) }
 
     if (showSheet) {
-        EditNameBottomSheet(
+        EditNameSheet(
             currentName = name,
             recentNames = recentNames,
             onConfirm = { newName ->

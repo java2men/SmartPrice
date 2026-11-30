@@ -53,7 +53,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import ru.embtlab.smartprice.core.ui.components.UnitDropdownMenu
-import ru.embtlab.smartprice.core.ui.bottomsheets.VoiceRecognitionBottomSheet
+import ru.embtlab.smartprice.core.ui.sheets.VoiceRecognitionSheet
 import ru.embtlab.smartprice.core.util.InputFormatters
 import ru.embtlab.smartprice.domain.model.product.DiscountType
 import ru.embtlab.smartprice.domain.model.product.ProductConstants
@@ -93,7 +93,7 @@ fun EditProductScreen(
     var isVoiceSheetOpen by remember { mutableStateOf(false) }
 
     if (isVoiceSheetOpen) {
-        VoiceRecognitionBottomSheet(
+        VoiceRecognitionSheet(
             targetTitle = item.name.ifBlank { "Товар" },
             onResult = { spokenText ->
                 val parsed = parseVoiceInputUseCase(spokenText)

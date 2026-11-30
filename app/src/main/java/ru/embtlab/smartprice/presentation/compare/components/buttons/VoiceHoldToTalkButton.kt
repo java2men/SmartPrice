@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import ru.embtlab.smartprice.core.ui.bottomsheets.VoiceRecognitionBottomSheet
+import ru.embtlab.smartprice.core.ui.sheets.VoiceRecognitionSheet
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.Mic
 
@@ -30,7 +30,7 @@ fun VoiceHoldToTalkButton(
     var showDialog by remember { mutableStateOf(false) }
 
     if (showDialog) {
-        VoiceRecognitionBottomSheet(
+        VoiceRecognitionSheet(
             targetTitle = targetCardTitle,
             onResult = { text ->
                 onStopRecording(text)

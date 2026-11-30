@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.core.ui.bottomsheets
+package ru.embtlab.smartprice.core.ui.sheets
 
 import android.content.Intent
 import android.media.AudioManager
@@ -58,7 +58,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun VoiceRecognitionBottomSheet(
+fun VoiceRecognitionSheet(
     targetTitle: String,
     onResult: (String) -> Unit,
     onDismiss: () -> Unit

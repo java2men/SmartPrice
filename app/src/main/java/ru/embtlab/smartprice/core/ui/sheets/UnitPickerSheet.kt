@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.core.ui.bottomsheets
+package ru.embtlab.smartprice.core.ui.sheets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,7 +36,7 @@ import ru.embtlab.smartprice.presentation.theme.icons.Search
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun UnitPickerBottomSheet(
+fun UnitPickerSheet(
     selectedUnit: ProductUnit,
     onUnitSelected: (ProductUnit) -> Unit,
     onDismiss: () -> Unit

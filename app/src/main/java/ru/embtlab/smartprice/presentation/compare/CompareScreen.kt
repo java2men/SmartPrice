@@ -75,8 +75,8 @@ import ru.embtlab.smartprice.presentation.compare.components.cards.CompactProduc
 import ru.embtlab.smartprice.presentation.compare.components.cards.ProductCard
 import ru.embtlab.smartprice.presentation.compare.components.cards.SmartSingleFieldCard
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
-import ru.embtlab.smartprice.presentation.compare.components.bottomsheets.HistoryBottomSheet
-import ru.embtlab.smartprice.presentation.compare.components.bottomsheets.SaveComparisonBottomSheet
+import ru.embtlab.smartprice.presentation.compare.components.sheets.HistorySheet
+import ru.embtlab.smartprice.presentation.compare.components.sheets.SaveComparisonSheet
 import ru.embtlab.smartprice.presentation.scanner.OcrScannerWithPermission
 import ru.embtlab.smartprice.presentation.theme.icons.Add
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
@@ -441,7 +441,7 @@ fun CompareScreen(
             }
         }
         if (uiState.isSaveDialogOpen) {
-            SaveComparisonBottomSheet(
+            SaveComparisonSheet(
                 titleInput = uiState.saveDialogTitleInput,
                 onTitleChange = { viewModel.onSaveDialogTitleChanged(it) },
                 onConfirm = { viewModel.confirmSaveComparison() },
@@ -450,7 +450,7 @@ fun CompareScreen(
         }
         if (uiState.isHistorySheetOpen) {
             val historyList by viewModel.history.collectAsState()
-            HistoryBottomSheet(
+            HistorySheet(
                 historyList = historyList,
                 onRestore = { record -> viewModel.restoreComparison(record) },
                 onDelete = { viewModel.deleteHistoryItem(it) },

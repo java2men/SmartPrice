@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.presentation.compare.components.bottomsheets
+package ru.embtlab.smartprice.presentation.compare.components.sheets
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +46,7 @@ import ru.embtlab.smartprice.presentation.theme.icons.Close
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditNameBottomSheet(
+fun EditNameSheet(
     currentName: String,
     recentNames: List<String> = emptyList(),
     onConfirm: (String) -> Unit,

@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.presentation.settings.bottomsheets
+package ru.embtlab.smartprice.presentation.settings.sheets
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +24,7 @@ import ru.embtlab.smartprice.domain.model.settings.AppThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsThemeBottomSheet(
+fun SettingsThemeSheet(
     currentTheme: AppThemeMode,
     onThemeSelected: (AppThemeMode) -> Unit,
     onDismiss: () -> Unit

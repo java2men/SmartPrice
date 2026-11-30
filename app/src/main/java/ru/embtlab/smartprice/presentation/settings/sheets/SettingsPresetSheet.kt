@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.presentation.settings.bottomsheets
+package ru.embtlab.smartprice.presentation.settings.sheets
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +24,7 @@ import ru.embtlab.smartprice.domain.model.settings.CardStylePreset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsPresetBottomSheet(
+fun SettingsPresetSheet(
     currentStyle: CardStylePreset,
     onStyleSelected: (CardStylePreset) -> Unit,
     onDismiss: () -> Unit
