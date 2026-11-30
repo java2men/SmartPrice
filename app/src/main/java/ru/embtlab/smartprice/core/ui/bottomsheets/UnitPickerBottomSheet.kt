@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.core.ui.dialogs
+package ru.embtlab.smartprice.core.ui.bottomsheets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

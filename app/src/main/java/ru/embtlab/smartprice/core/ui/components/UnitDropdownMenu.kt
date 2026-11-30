@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.embtlab.smartprice.core.ui.dialogs.UnitPickerBottomSheet
+import ru.embtlab.smartprice.core.ui.bottomsheets.UnitPickerBottomSheet
 import ru.embtlab.smartprice.domain.model.product.ProductUnit
 
 @Composable

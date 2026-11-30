@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.presentation.compare.components.dialogs
+package ru.embtlab.smartprice.presentation.compare.components.bottomsheets
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,7 @@ import ru.embtlab.smartprice.presentation.theme.icons.Close
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SaveComparisonDialog(
+fun SaveComparisonBottomSheet(
     titleInput: String,
     onTitleChange: (String) -> Unit,
     onConfirm: () -> Unit,

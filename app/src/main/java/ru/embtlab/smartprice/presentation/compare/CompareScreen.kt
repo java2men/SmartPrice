@@ -14,7 +14,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -76,8 +75,8 @@ import ru.embtlab.smartprice.presentation.compare.components.cards.CompactProduc
 import ru.embtlab.smartprice.presentation.compare.components.cards.ProductCard
 import ru.embtlab.smartprice.presentation.compare.components.cards.SmartSingleFieldCard
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
-import ru.embtlab.smartprice.presentation.compare.components.dialogs.HistoryBottomSheet
-import ru.embtlab.smartprice.presentation.compare.components.dialogs.SaveComparisonDialog
+import ru.embtlab.smartprice.presentation.compare.components.bottomsheets.HistoryBottomSheet
+import ru.embtlab.smartprice.presentation.compare.components.bottomsheets.SaveComparisonBottomSheet
 import ru.embtlab.smartprice.presentation.scanner.OcrScannerWithPermission
 import ru.embtlab.smartprice.presentation.theme.icons.Add
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
@@ -442,7 +441,7 @@ fun CompareScreen(
             }
         }
         if (uiState.isSaveDialogOpen) {
-            SaveComparisonDialog(
+            SaveComparisonBottomSheet(
                 titleInput = uiState.saveDialogTitleInput,
                 onTitleChange = { viewModel.onSaveDialogTitleChanged(it) },
                 onConfirm = { viewModel.confirmSaveComparison() },

@@ -1,5 +1,5 @@
 // presentation/compare/components/dialogs/HistoryBottomSheet.kt
-package ru.embtlab.smartprice.presentation.compare.components.dialogs
+package ru.embtlab.smartprice.presentation.compare.components.bottomsheets
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

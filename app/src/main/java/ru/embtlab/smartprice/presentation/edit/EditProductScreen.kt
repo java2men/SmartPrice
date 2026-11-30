@@ -53,7 +53,7 @@ import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberPermissionState
 import ru.embtlab.smartprice.core.ui.components.UnitDropdownMenu
-import ru.embtlab.smartprice.core.ui.dialogs.VoiceRecognitionBottomSheet
+import ru.embtlab.smartprice.core.ui.bottomsheets.VoiceRecognitionBottomSheet
 import ru.embtlab.smartprice.core.util.InputFormatters
 import ru.embtlab.smartprice.domain.model.product.DiscountType
 import ru.embtlab.smartprice.domain.model.product.ProductConstants
@@ -90,9 +90,9 @@ fun EditProductScreen(
     val parseVoiceInputUseCase = remember { ParseVoiceInputUseCase() }
 
     val allCatalogPresets = ProductConstants.CATALOG_PRODUCT_PRESETS
-    var isVoiceDialogOpen by remember { mutableStateOf(false) }
+    var isVoiceSheetOpen by remember { mutableStateOf(false) }
 
-    if (isVoiceDialogOpen) {
+    if (isVoiceSheetOpen) {
         VoiceRecognitionBottomSheet(
             targetTitle = item.name.ifBlank { "Товар" },
             onResult = { spokenText ->
@@ -105,7 +105,7 @@ fun EditProductScreen(
                 parsed.discountPercent?.let { viewModel.onCustomDiscountChanged(productId, it) }
                 viewModel.advanceFocusIfCompleted(productId)
             },
-            onDismiss = { isVoiceDialogOpen = false }
+            onDismiss = { isVoiceSheetOpen = false }
         )
     }
 
@@ -163,7 +163,7 @@ fun EditProductScreen(
                                 if (!audioPermissionState.status.isGranted) {
                                     audioPermissionState.launchPermissionRequest()
                                 } else {
-                                    isVoiceDialogOpen = true
+                                    isVoiceSheetOpen = true
                                 }
                             }
                         ) {

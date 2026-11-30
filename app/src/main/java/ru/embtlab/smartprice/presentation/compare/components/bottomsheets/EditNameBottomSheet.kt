@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.presentation.compare.components.dialogs
+package ru.embtlab.smartprice.presentation.compare.components.bottomsheets
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement

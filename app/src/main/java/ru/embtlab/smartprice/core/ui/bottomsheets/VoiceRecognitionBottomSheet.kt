@@ -1,4 +1,4 @@
-package ru.embtlab.smartprice.core.ui.dialogs
+package ru.embtlab.smartprice.core.ui.bottomsheets
 
 import android.content.Intent
 import android.media.AudioManager

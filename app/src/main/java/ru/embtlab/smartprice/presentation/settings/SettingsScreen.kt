@@ -28,8 +28,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ru.embtlab.smartprice.BuildConfig
 import ru.embtlab.smartprice.presentation.settings.components.SettingsItemRow
 import ru.embtlab.smartprice.presentation.settings.components.SettingsSection
-import ru.embtlab.smartprice.presentation.settings.dialogs.SettingsPresetDialog
-import ru.embtlab.smartprice.presentation.settings.dialogs.SettingsThemeDialog
+import ru.embtlab.smartprice.presentation.settings.bottomsheets.SettingsPresetBottomSheet
+import ru.embtlab.smartprice.presentation.settings.bottomsheets.SettingsThemeBottomSheet
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.ArrowBack
 
@@ -60,7 +60,7 @@ fun SettingsScreen(
     ) { innerPadding ->
 
         if (showPresetDialog) {
-            SettingsPresetDialog(
+            SettingsPresetBottomSheet(
                 currentStyle = currentSettings.cardPreset,
                 onStyleSelected = {
                     viewModel.onPresetChanged(it)
@@ -71,7 +71,7 @@ fun SettingsScreen(
         }
 
         if (showThemeDialog) {
-            SettingsThemeDialog(
+            SettingsThemeBottomSheet(
                 currentTheme = currentSettings.themeMode,
                 onThemeSelected = {
                     viewModel.onThemeModeChanged(it)
