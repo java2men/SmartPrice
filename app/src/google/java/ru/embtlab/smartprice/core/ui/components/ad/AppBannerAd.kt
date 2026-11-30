@@ -25,7 +25,7 @@ private const val TAG = "AppBannerAd"
 @Composable
 fun AppBannerAd(
     modifier: Modifier = Modifier,
-    adUnitId: String = AdConfig.YANDEX_BANNER_ID,
+    adUnitId: String = AdConfig.YANDEX_BANNER_COMPARE_BLOCK_ID,
     maxHeightDp: Int = 50,
     onAdLoaded: () -> Unit = {},
     onAdFailed: (String) -> Unit = {}

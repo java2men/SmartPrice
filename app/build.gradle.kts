@@ -1,10 +1,22 @@
 import java.util.Calendar
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt.android)
+}
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+
+fun getLocalProp(key: String, defaultValue: String = ""): String {
+    return localProperties.getProperty(key)?.trim()?.removeSurrounding("\"") ?: defaultValue
 }
 
 ksp {
@@ -31,6 +43,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // В debug всегда используем безопасный демо-баннер РСЯ
+            buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"demo-banner-yandex\"")
+        }
+
         release {
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -42,6 +59,7 @@ android {
             }
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -55,8 +73,7 @@ android {
             applicationId = "ru.embtlab.smartprice"
 
             buildConfigField("String", "MY_TRACKER_KEY", "\"68878970625945961690\"")
-            // Демо-блок РСЯ. После создания площадки в РСЯ замените на R-M-XXXXXX-X
-            buildConfigField("String", "YANDEX_BANNER_ID", "\"demo-banner-yandex\"")
+            buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("RUSTORE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
 
@@ -65,8 +82,7 @@ android {
             applicationId = "ru.embtlab.smartprice.play"
 
             buildConfigField("String", "MY_TRACKER_KEY", "\"25906024298703320363\"")
-            // Демо-блок РСЯ. После создания площадки в РСЯ замените на R-M-XXXXXX-X
-            buildConfigField("String", "YANDEX_BANNER_ID", "\"demo-banner-yandex\"")
+            buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("GOOGLE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
 
@@ -76,7 +92,7 @@ android {
             versionNameSuffix = "-dev"
 
             buildConfigField("String", "MY_TRACKER_KEY", "\"\"")
-            buildConfigField("String", "YANDEX_BANNER_ID", "\"\"")
+            buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"\"")
             buildConfigField("Boolean", "ADS_ENABLED", "false")
         }
     }

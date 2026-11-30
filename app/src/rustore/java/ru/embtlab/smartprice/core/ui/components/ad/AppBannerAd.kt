@@ -9,8 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yandex.mobile.ads.banner.BannerAdEventListener
 import com.yandex.mobile.ads.banner.BannerAdSize
@@ -25,7 +26,7 @@ private const val TAG = "AppBannerAd"
 @Composable
 fun AppBannerAd(
     modifier: Modifier = Modifier,
-    adUnitId: String = AdConfig.YANDEX_BANNER_ID,
+    adUnitId: String = AdConfig.YANDEX_BANNER_COMPARE_BLOCK_ID,
     maxHeightDp: Int = 50,
     onAdLoaded: () -> Unit = {},
     onAdFailed: (String) -> Unit = {}
@@ -33,7 +34,10 @@ fun AppBannerAd(
     if (!AdConfig.isBannerEnabled || adUnitId.isBlank()) return
 
     val context = LocalContext.current
-    val screenWidthDp = LocalConfiguration.current.screenWidthDp
+    val density = LocalDensity.current
+    val containerWidthPx = LocalWindowInfo.current.containerSize.width
+    val screenWidthDp = with(density) { containerWidthPx.toDp().value.toInt() }.coerceAtLeast(320)
+
     var isAdLoaded by remember { mutableStateOf(false) }
 
     val bannerView = remember(adUnitId, screenWidthDp, maxHeightDp) {
