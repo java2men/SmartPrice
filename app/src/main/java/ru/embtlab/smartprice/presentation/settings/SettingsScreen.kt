@@ -2,25 +2,18 @@ package ru.embtlab.smartprice.presentation.settings
 
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -29,19 +22,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ru.embtlab.smartprice.BuildConfig
-import ru.embtlab.smartprice.domain.model.settings.AppThemeMode
-import ru.embtlab.smartprice.presentation.settings.dialogs.SettingsPresetDialog
 import ru.embtlab.smartprice.presentation.settings.components.SettingsItemRow
 import ru.embtlab.smartprice.presentation.settings.components.SettingsSection
+import ru.embtlab.smartprice.presentation.settings.dialogs.SettingsPresetDialog
+import ru.embtlab.smartprice.presentation.settings.dialogs.SettingsThemeDialog
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.ArrowBack
-
-// presentation/settings/SettingsScreen.kt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +58,6 @@ fun SettingsScreen(
             )
         }
     ) { innerPadding ->
-        // Проверка на null больше не требуется, экран сразу начинает отрисовку с полным контентом!
 
         if (showPresetDialog) {
             SettingsPresetDialog(
@@ -82,37 +71,13 @@ fun SettingsScreen(
         }
 
         if (showThemeDialog) {
-            AlertDialog(
-                onDismissRequest = { showThemeDialog = false },
-                title = { Text("Тема оформления") },
-                text = {
-                    Column {
-                        AppThemeMode.entries.forEach { mode ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                RadioButton(
-                                    selected = currentSettings.themeMode == mode,
-                                    onClick = {
-                                        viewModel.onThemeModeChanged(mode)
-                                        showThemeDialog = false
-                                    }
-                                )
-                                Text(
-                                    text = mode.title,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                            }
-                        }
-                    }
+            SettingsThemeDialog(
+                currentTheme = currentSettings.themeMode,
+                onThemeSelected = {
+                    viewModel.onThemeModeChanged(it)
+                    showThemeDialog = false
                 },
-                confirmButton = {
-                    TextButton(onClick = { showThemeDialog = false }) { Text("Закрыть") }
-                }
+                onDismiss = { showThemeDialog = false }
             )
         }
 
@@ -124,7 +89,6 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
             contentPadding = PaddingValues(vertical = 16.dp)
         ) {
-            // Блок 1: Способы ввода
             item {
                 SettingsSection(title = "Быстрый ввод") {
                     SettingsItemRow(
@@ -151,7 +115,6 @@ fun SettingsScreen(
                 }
             }
 
-            // Блок 2: Внешний вид карточек
             item {
                 SettingsSection(title = "Интерфейс сравнения") {
                     SettingsItemRow(
@@ -162,7 +125,6 @@ fun SettingsScreen(
                 }
             }
 
-            // Блок 3: Оформление приложения
             item {
                 SettingsSection(title = "Внешний вид") {
                     SettingsItemRow(
@@ -186,17 +148,16 @@ fun SettingsScreen(
                 }
             }
 
-            // Блок 4: О приложении
             item {
                 SettingsSection(title = "О приложении") {
                     SettingsItemRow(
                         title = "Версия",
-                        subtitle = "Версия ${ru.embtlab.smartprice.BuildConfig.VERSION_NAME} (${ru.embtlab.smartprice.BuildConfig.VERSION_CODE})"
+                        subtitle = "Версия ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
                     )
                     HorizontalDivider()
                     SettingsItemRow(
                         title = "Разработчик",
-                        subtitle = "EmbtLab, ${ru.embtlab.smartprice.BuildConfig.BUILD_YEAR}"
+                        subtitle = "EmbtLab, ${BuildConfig.BUILD_YEAR}"
                     )
                 }
             }
