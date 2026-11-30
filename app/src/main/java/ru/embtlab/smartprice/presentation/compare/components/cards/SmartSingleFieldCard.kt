@@ -1,6 +1,5 @@
 package ru.embtlab.smartprice.presentation.compare.components.cards
 
-import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,23 +15,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,17 +49,18 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.collectLatest
 import ru.embtlab.smartprice.core.ui.components.UnitDropdownMenu
+import ru.embtlab.smartprice.core.ui.components.rememberSyncedTextFieldState
+import ru.embtlab.smartprice.core.util.InputFormatters
+import ru.embtlab.smartprice.core.util.KeyboardHelper
 import ru.embtlab.smartprice.domain.model.product.CalculatedItem
 import ru.embtlab.smartprice.domain.model.product.DiscountType
 import ru.embtlab.smartprice.domain.model.product.ProductItem
-import ru.embtlab.smartprice.core.util.InputFormatters
-import ru.embtlab.smartprice.core.util.KeyboardHelper
 import ru.embtlab.smartprice.presentation.compare.components.common.DiscountSelectorRow
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductCalculationFooter
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductHeader
+import android.view.KeyEvent as AndroidKeyEvent
 
 @Composable
 fun SmartSingleFieldCard(
@@ -118,52 +113,31 @@ fun SmartSingleFieldCard(
 
     var isFieldFocused by remember { mutableStateOf(false) }
 
-    val initialFormatted = remember(item.id) {
-        if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty()) {
-            "${item.priceInput} / ${item.quantityInput}"
+    val formattedValue = if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty()) {
+        "${item.priceInput} / ${item.quantityInput}"
+    } else {
+        item.priceInput
+    }
+
+    val combinedState = rememberSyncedTextFieldState(
+        value = formattedValue,
+        isExternalSyncEnabled = !isFieldFocused
+    ) { currentText ->
+        val tokens = currentText.split(Regex("""[\s/]+""")).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) {
+            if (item.priceInput.isNotEmpty()) listener.onPriceChange(item.id, "")
+            if (item.quantityInput.isNotEmpty()) listener.onQuantityChange(item.id, "")
         } else {
-            item.priceInput
-        }
-    }
-    val combinedState = rememberTextFieldState(initialText = initialFormatted)
-
-    // UI -> ViewModel (при вводе с клавиатуры)
-    LaunchedEffect(combinedState, item.id) {
-        snapshotFlow { combinedState.text.toString() }.collectLatest { currentText ->
-            val tokens = currentText.split(Regex("""[\s/]+""")).filter { it.isNotEmpty() }
-            if (tokens.isEmpty()) {
-                if (item.priceInput.isNotEmpty()) listener.onPriceChange(item.id, "")
-                if (item.quantityInput.isNotEmpty()) listener.onQuantityChange(item.id, "")
-            } else {
-                val newPrice = tokens[0]
-                if (newPrice != item.priceInput) {
-                    listener.onPriceChange(item.id, newPrice)
-                }
-                val newQuantity = if (tokens.size > 1) tokens[1] else ""
-                if (newQuantity != item.quantityInput) {
-                    listener.onQuantityChange(item.id, newQuantity)
-                }
+            val newPrice = tokens[0]
+            if (newPrice != item.priceInput) {
+                listener.onPriceChange(item.id, newPrice)
+            }
+            val newQuantity = if (tokens.size > 1) tokens[1] else ""
+            if (newQuantity != item.quantityInput) {
+                listener.onQuantityChange(item.id, newQuantity)
             }
         }
     }
-
-    // ViewModel -> UI (при OCR-сканере, голосе, очистке или восстановлении из истории)
-    LaunchedEffect(item.priceInput, item.quantityInput, isFieldFocused) {
-        if (!isFieldFocused) {
-            val formatted = if (item.priceInput.isNotEmpty() && item.quantityInput.isNotEmpty()) {
-                "${item.priceInput} / ${item.quantityInput}"
-            } else if (item.priceInput.isNotEmpty()) {
-                item.priceInput
-            } else {
-                ""
-            }
-            if (combinedState.text.toString() != formatted) {
-                combinedState.setTextAndPlaceCursorAtEnd(formatted)
-            }
-        }
-    }
-
-
 
     Card(
         modifier = modifier

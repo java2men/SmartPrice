@@ -1,6 +1,5 @@
 package ru.embtlab.smartprice.presentation.compare.components.cards
 
-import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,20 +17,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,17 +48,18 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.flow.collectLatest
 import ru.embtlab.smartprice.core.ui.components.UnitDropdownMenu
+import ru.embtlab.smartprice.core.ui.components.rememberSyncedTextFieldState
+import ru.embtlab.smartprice.core.util.InputFormatters
+import ru.embtlab.smartprice.core.util.KeyboardHelper
 import ru.embtlab.smartprice.domain.model.product.CalculatedItem
 import ru.embtlab.smartprice.domain.model.product.DiscountType
 import ru.embtlab.smartprice.domain.model.product.ProductItem
-import ru.embtlab.smartprice.core.util.InputFormatters
-import ru.embtlab.smartprice.core.util.KeyboardHelper
 import ru.embtlab.smartprice.presentation.compare.components.common.DiscountSelectorRow
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductCalculationFooter
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductCardListener
 import ru.embtlab.smartprice.presentation.compare.components.common.ProductHeader
+import android.view.KeyEvent as AndroidKeyEvent
 
 @Composable
 fun ProductCard(
@@ -91,37 +86,11 @@ fun ProductCard(
     val isDiscountOpen = item.discountType == DiscountType.PERCENT
     val isBest = calcResult?.isBestChoice == true
 
-    val priceState = rememberTextFieldState(initialText = item.priceInput)
-    val quantityState = rememberTextFieldState(initialText = item.quantityInput)
-
-    // UI -> ViewModel
-    LaunchedEffect(priceState, item.id) {
-        snapshotFlow { priceState.text.toString() }.collectLatest { newText ->
-            if (newText != item.priceInput) {
-                listener.onPriceChange(item.id, newText)
-            }
-        }
+    val priceState = rememberSyncedTextFieldState(value = item.priceInput) { newText ->
+        listener.onPriceChange(item.id, newText)
     }
-
-    // ViewModel -> UI (сканер, голос, очистка, история)
-    LaunchedEffect(item.priceInput) {
-        if (priceState.text.toString() != item.priceInput) {
-            priceState.setTextAndPlaceCursorAtEnd(item.priceInput)
-        }
-    }
-
-    LaunchedEffect(quantityState, item.id) {
-        snapshotFlow { quantityState.text.toString() }.collectLatest { newText ->
-            if (newText != item.quantityInput) {
-                listener.onQuantityChange(item.id, newText)
-            }
-        }
-    }
-
-    LaunchedEffect(item.quantityInput) {
-        if (quantityState.text.toString() != item.quantityInput) {
-            quantityState.setTextAndPlaceCursorAtEnd(item.quantityInput)
-        }
+    val quantityState = rememberSyncedTextFieldState(value = item.quantityInput) { newText ->
+        listener.onQuantityChange(item.id, newText)
     }
 
     // Разделяем семантику: secondary для активного фокуса ввода, primary для победителя "Выгодно"
