@@ -44,6 +44,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = getLocalProp("RELEASE_STORE_FILE")
+            if (keystorePath.isNotEmpty()) {
+                storeFile = file(keystorePath)
+                storePassword = getLocalProp("RELEASE_STORE_PASSWORD")
+                keyAlias = getLocalProp("RELEASE_KEY_ALIAS")
+                keyPassword = getLocalProp("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             // В debug всегда используем безопасный демо-баннер РСЯ
@@ -51,6 +63,11 @@ android {
         }
 
         release {
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile?.exists() == true) {
+                signingConfig = releaseSigning
+            }
+
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
