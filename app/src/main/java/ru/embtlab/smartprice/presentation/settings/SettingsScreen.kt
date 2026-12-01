@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import ru.embtlab.smartprice.BuildConfig
@@ -33,6 +34,8 @@ import ru.embtlab.smartprice.presentation.settings.sheets.SettingsThemeSheet
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
 import ru.embtlab.smartprice.presentation.theme.icons.ArrowBack
 
+private const val PRIVACY_POLICY_URL = "https://java2men.github.io/embtlab-legal/smartprice/index.html"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -40,6 +43,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val currentSettings by viewModel.settings.collectAsState()
+    val uriHandler = LocalUriHandler.current
     var showPresetDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
 
@@ -150,6 +154,14 @@ fun SettingsScreen(
 
             item {
                 SettingsSection(title = "О приложении") {
+                    SettingsItemRow(
+                        title = "Политика конфиденциальности",
+                        subtitle = "Условия обработки данных и разрешений",
+                        onClick = {
+                            runCatching { uriHandler.openUri(PRIVACY_POLICY_URL) }
+                        }
+                    )
+                    HorizontalDivider()
                     SettingsItemRow(
                         title = "Версия",
                         subtitle = "Версия ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"

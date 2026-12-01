@@ -74,7 +74,7 @@ android {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice"
 
-            buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("APPMETRICA_API_KEY")}\"")
+            buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("RUSTORE_APPMETRICA_API_KEY")}\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("RUSTORE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
@@ -83,10 +83,11 @@ android {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice.play"
 
-            buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("APPMETRICA_API_KEY")}\"")
+            buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("GOOGLE_APPMETRICA_API_KEY")}\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("GOOGLE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
             buildConfigField("Boolean", "ADS_ENABLED", "true")
         }
+
 
         create("free") {
             dimension = "distribution"
