@@ -1,5 +1,6 @@
 package ru.embtlab.smartprice.core.ui.sheets
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -31,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
@@ -39,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import ru.embtlab.smartprice.domain.model.product.ProductUnit
 import ru.embtlab.smartprice.domain.model.product.UnitCategory
 import ru.embtlab.smartprice.presentation.theme.icons.AppIcons
@@ -96,11 +99,24 @@ fun UnitPickerSheet(
         }
     }
 
+    val coroutineScope = rememberCoroutineScope()
+
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     ) {
+
+        val sheetIsKeyboardOpen = WindowInsets.isImeVisible
+        BackHandler(enabled = !sheetIsKeyboardOpen) {
+            coroutineScope.launch {
+                sheetState.hide()
+            }.invokeOnCompletion {
+                onDismiss()
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
