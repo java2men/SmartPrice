@@ -90,6 +90,7 @@ android {
         create("rustore") {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice"
+            versionNameSuffix = "-rustore"
 
             buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("RUSTORE_APPMETRICA_API_KEY")}\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("RUSTORE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
@@ -99,6 +100,7 @@ android {
         create("google") {
             dimension = "distribution"
             applicationId = "ru.embtlab.smartprice.play"
+            versionNameSuffix = "-google"
 
             buildConfigField("String", "APPMETRICA_API_KEY", "\"${getLocalProp("GOOGLE_APPMETRICA_API_KEY")}\"")
             buildConfigField("String", "YANDEX_BANNER_COMPARE_BLOCK_ID", "\"${getLocalProp("GOOGLE_YANDEX_BANNER_COMPARE_BLOCK_ID")}\"")
