@@ -6,6 +6,13 @@
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
 
+# Опционально: вырезаем Log.d и Log.v в релизе
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int d(...);
+}
+
 # ==========================================
 # 2. ROOM DATABASE И ДОМЕННЫЕ МОДЕЛИ
 # ==========================================
@@ -13,11 +20,12 @@
 -keep @androidx.room.Entity class *
 -dontwarn androidx.room.paging.**
 
-# Сохраняем имена enum-значений (используются в ProductListConverter и SettingsDataStore через valueOf)
 -keepclassmembers enum ru.embtlab.smartprice.domain.model.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
+
+-keep class ru.embtlab.smartprice.BuildConfig { *; }
 
 # ==========================================
 # 3. HILT / DAGGER
@@ -39,10 +47,15 @@
 -dontwarn androidx.camera.**
 
 # ==========================================
-# 5. YANDEX MOBILE ADS (РСЯ 8.6.0) И APPMETRICA (8.6.0)
+# 5. YANDEX MOBILE ADS И APPMETRICA
 # ==========================================
 -keep class com.yandex.mobile.ads.** { *; }
 -dontwarn com.yandex.mobile.ads.**
+-keep class com.yandex.div.** { *; }
+-dontwarn com.yandex.div.**
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 -keep class io.appmetrica.analytics.** { *; }
 -dontwarn io.appmetrica.analytics.**
